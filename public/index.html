@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Movie App</title>
+</head>
+<body>
+
+<h1>Movie Catalog 🎬</h1>
+
+<form id="movieForm">
+  <input type="text" placeholder="Title" id="title" required />
+  <input type="text" placeholder="Director" id="director" required />
+  <button type="submit">Add Movie</button>
+</form>
+
+<ul id="movieList"></ul>
+
+<script>
+const API = "http://localhost:5000/api/movies";
+
+
+async function loadMovies() {
+  const res = await fetch(API);
+  const movies = await res.json();
+
+  const list = document.getElementById("movieList");
+  list.innerHTML = "";
+
+  movies.forEach(movie => {
+    const li = document.createElement("li");
+    li.innerHTML = `
+      ${movie.title} - ${movie.director}
+      <button onclick="deleteMovie('${movie._id}')">Delete</button>
+    `;
+    list.appendChild(li);
+  });
+}
+
+
+document.getElementById("movieForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const movie = {
+    title: document.getElementById("title").value,
+    director: document.getElementById("director").value
+  };
+
+  await fetch(API, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(movie)
+  });
+
+  loadMovies();
+});
+
+
+async function deleteMovie(id) {
+  await fetch(API + "/" + id, { method: "DELETE" });
+  loadMovies();
+}
+
+loadMovies();
+</script>
+
+</body>
+</html>
